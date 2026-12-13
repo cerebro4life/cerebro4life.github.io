@@ -516,6 +516,49 @@ a {
     pointer-events: none;
   }
 
+  /* Mobile Burger Popup Menu (liquidglass.dev <lg-menu> spring + refractive highlight) */
+  .lg-menu-popup {
+    transform-origin: top right;
+    will-change: transform, opacity;
+  }
+
+  .lg-menu-popup[hidden] {
+    display: none;
+  }
+
+  .lg-menu-grid {
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .lg-menu-grid:active {
+    cursor: grabbing;
+  }
+
+  .lg-menu-lens-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 1;
+    box-shadow: var(--lg-lens-shadow-color);
+  }
+
+  /* 12px bleed (inset -12px + padding 12px) aligns 2-column grid identically with base menu items */
+  .lg-menu-refract {
+    position: absolute;
+    inset: -12px;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 12px;
+    border-radius: 30px;
+    background: var(--lg-lens-fill);
+    pointer-events: none;
+  }
+
   /* Liquid Dock (magnifying dome bubble across social icons) */
   .lg-dock-host {
     position: relative;

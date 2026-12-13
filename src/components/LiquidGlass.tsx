@@ -1113,6 +1113,15 @@ export function LiquidNavLinks({ items, activeId }: LiquidNavLinksProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetIdx]);
 
+  // Clear parked hover highlight whenever the user scrolls so the glass pill always tracks the active section
+  useEffect(() => {
+    const clearHoverOnScroll = () => {
+      if (!dragRef.current.active) setHoverIdx(null);
+    };
+    window.addEventListener("scroll", clearHoverOnScroll, { passive: true });
+    return () => window.removeEventListener("scroll", clearHoverOnScroll);
+  }, []);
+
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const host = hostRef.current;
@@ -1153,7 +1162,7 @@ export function LiquidNavLinks({ items, activeId }: LiquidNavLinksProps) {
       host.releasePointerCapture(e.pointerId);
     }
 
-    const { moved, lastLocalX } = dragRef.current;
+    const { lastLocalX } = dragRef.current;
     dragRef.current.active = false;
     springPRef.current?.set(0);
     setHoverIdx(null);
@@ -1167,9 +1176,8 @@ export function LiquidNavLinks({ items, activeId }: LiquidNavLinksProps) {
     const closestItem = itemsRef.current[closestIdx];
     moveTo(closestIdx, false);
 
-    if (moved) {
-      dragRef.current.suppressClick = true;
-    }
+    // Always suppress trailing native anchor jump after pointerup handles smooth scrolling
+    dragRef.current.suppressClick = true;
     if (closestItem) {
       const targetEl = document.getElementById(closestItem.id);
       targetEl?.scrollIntoView({ behavior: "smooth" });
@@ -1227,6 +1235,418 @@ export function LiquidNavLinks({ items, activeId }: LiquidNavLinksProps) {
             {item.label}
           </span>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* LiquidMenuPopup — liquidglass.dev <lg-menu>-style spring dropdown + refractive sliding highlight */
+/* ------------------------------------------------------------------------------------------------ */
+
+interface LiquidMenuPopupProps {
+  open: boolean;
+  items: readonly NavLinkItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+}
+
+export function LiquidMenuPopup({
+  open,
+  items,
+  activeId,
+  onSelect,
+  onClose,
+}: LiquidMenuPopupProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const refractRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLSpanElement>(null);
+  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const glassRef = useRef<GlassInstance | null>(null);
+
+  const openSpringRef = useRef<SpringInstance | null>(null);
+  const springXRef = useRef<SpringInstance | null>(null);
+  const springYRef = useRef<SpringInstance | null>(null);
+  const springWRef = useRef<SpringInstance | null>(null);
+  const springHRef = useRef<SpringInstance | null>(null);
+  const springPRef = useRef<SpringInstance | null>(null);
+
+  const openRef = useRef(open);
+  openRef.current = open;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const activeIdx = Math.max(
+    0,
+    items.findIndex((i) => i.id === activeId)
+  );
+  const activeIdxRef = useRef(activeIdx);
+  activeIdxRef.current = activeIdx;
+
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const targetIdx = hoveredIdx ?? activeIdx;
+  const targetIdxRef = useRef(targetIdx);
+  targetIdxRef.current = targetIdx;
+
+  const posRef = useRef({ cx: 60, cy: 20, w: 120, h: 40, vx: 0, p: 0 });
+  const dragRef = useRef({
+    active: false,
+    lastLocalX: 0,
+    lastLocalY: 0,
+    suppressClick: false,
+  });
+
+  const measureItem = (idx: number) => {
+    const el = itemRefs.current[idx];
+    if (!el) return null;
+    return {
+      cx: el.offsetLeft + el.offsetWidth / 2,
+      cy: el.offsetTop + el.offsetHeight / 2,
+      w: el.offsetWidth,
+      h: el.offsetHeight,
+    };
+  };
+
+  const findClosestIndex = (localX: number, localY: number) => {
+    let bestIdx = activeIdxRef.current;
+    let bestDist = Infinity;
+    itemRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      const cx = el.offsetLeft + el.offsetWidth / 2;
+      const cy = el.offsetTop + el.offsetHeight / 2;
+      const dx = localX - cx;
+      const dy = localY - cy;
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  };
+
+  const renderLens = () => {
+    const shadow = shadowRef.current;
+    const glass = glassRef.current;
+    if (!shadow || !glass) return;
+
+    const { cx, cy, w: baseW, h: baseH, vx, p } = posRef.current;
+    const stretch = Math.min(12, Math.abs(vx) * 0.02);
+    const w = Math.max(48, baseW + p * 14 + stretch);
+    const h = Math.max(32, baseH + p * 8 - stretch * 0.08);
+    const left = cx - w / 2;
+    const top = cy - h / 2;
+    const r = h / 2;
+
+    glass.update({
+      x: left + LENS_BLEED,
+      y: top + LENS_BLEED,
+      width: w,
+      height: h,
+      radius: r,
+      refraction: lerp(10, 18, p),
+      specular: lerp(0.82, 0.96, p),
+    });
+
+    shadow.style.width = `${w}px`;
+    shadow.style.height = `${h}px`;
+    shadow.style.borderRadius = `${r}px`;
+    shadow.style.transform = `translate(${left}px, ${top}px)`;
+  };
+
+  const snapToIndex = (idx: number, immediate: boolean) => {
+    const m = measureItem(idx);
+    if (!m) return;
+    springXRef.current?.set(m.cx, { immediate });
+    springYRef.current?.set(m.cy, { immediate });
+    springWRef.current?.set(m.w, { immediate });
+    springHRef.current?.set(m.h, { immediate });
+  };
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const grid = gridRef.current;
+    const refract = refractRef.current;
+    if (!panel || !grid || !refract) return;
+
+    glassRef.current = createGlass(refract, {
+      clip: true,
+      refraction: 11,
+      bezel: 0.55,
+      curvature: 3,
+      chroma: 0.16,
+      specular: 0.84,
+      specularWidth: 1.6,
+    });
+
+    openSpringRef.current = createSpring(
+      0,
+      (val) => {
+        const clamped = clamp(val, 0, 1.06);
+        panel.style.opacity = String(clamp(val, 0, 1));
+        const sx = lerp(0.88, 1, clamped);
+        const sy = lerp(0.68, 1, clamped);
+        const ty = lerp(-12, 0, clamped);
+        panel.style.transform = `translateY(${ty.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        if (val <= 0.004 && !openRef.current) {
+          panel.hidden = true;
+        }
+      },
+      { stiffness: 460, damping: 29 }
+    );
+
+    springXRef.current = createSpring(
+      0,
+      (val, vel) => {
+        posRef.current.cx = val;
+        posRef.current.vx = vel;
+        renderLens();
+      },
+      { stiffness: 460, damping: 30 }
+    );
+
+    springYRef.current = createSpring(
+      0,
+      (val) => {
+        posRef.current.cy = val;
+        renderLens();
+      },
+      { stiffness: 460, damping: 30 }
+    );
+
+    springWRef.current = createSpring(
+      120,
+      (val) => {
+        posRef.current.w = val;
+        renderLens();
+      },
+      { stiffness: 460, damping: 32 }
+    );
+
+    springHRef.current = createSpring(
+      40,
+      (val) => {
+        posRef.current.h = val;
+        renderLens();
+      },
+      { stiffness: 460, damping: 32 }
+    );
+
+    springPRef.current = createSpring(
+      0,
+      (val) => {
+        posRef.current.p = val;
+        renderLens();
+      },
+      { stiffness: 520, damping: 28 }
+    );
+
+    const ro = new ResizeObserver(() => {
+      if (openRef.current && !dragRef.current.active) {
+        snapToIndex(targetIdxRef.current, true);
+      }
+    });
+    ro.observe(grid);
+
+    panel.hidden = true;
+
+    return () => {
+      ro.disconnect();
+      openSpringRef.current?.stop();
+      springXRef.current?.stop();
+      springYRef.current?.stop();
+      springWRef.current?.stop();
+      springHRef.current?.stop();
+      springPRef.current?.stop();
+      glassRef.current?.destroy();
+      glassRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (open) {
+      panel.hidden = false;
+      setHoveredIdx(null);
+      window.requestAnimationFrame(() => {
+        snapToIndex(activeIdxRef.current, true);
+        glassRef.current?.flush();
+      });
+      openSpringRef.current?.set(1);
+    } else {
+      openSpringRef.current?.set(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => {
+    if (open && !dragRef.current.active) {
+      snapToIndex(targetIdx, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetIdx, open]);
+
+  // Close cleanly on Escape key or outside click
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+    const onDocPointerDown = (e: PointerEvent) => {
+      const panel = panelRef.current;
+      const header = panel?.closest("header");
+      if (header && !header.contains(e.target as Node)) {
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onDocPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onDocPointerDown);
+    };
+  }, [open]);
+
+  const moveLensToPointer = (localX: number, localY: number) => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const closest = measureItem(findClosestIndex(localX, localY));
+    const w = closest?.w ?? 120;
+    const h = closest?.h ?? 40;
+    const cx = clamp(localX, w * 0.35, Math.max(w * 0.35, grid.clientWidth - w * 0.35));
+    const cy = clamp(localY, h * 0.45, Math.max(h * 0.45, grid.clientHeight - h * 0.45));
+    springXRef.current?.set(cx);
+    springYRef.current?.set(cy);
+    springWRef.current?.set(w);
+    springHRef.current?.set(h);
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    grid.setPointerCapture(e.pointerId);
+    const rect = grid.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+
+    dragRef.current = {
+      active: true,
+      lastLocalX: localX,
+      lastLocalY: localY,
+      suppressClick: false,
+    };
+
+    springPRef.current?.set(1);
+    moveLensToPointer(localX, localY);
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const rect = grid.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    dragRef.current.lastLocalX = localX;
+    dragRef.current.lastLocalY = localY;
+    moveLensToPointer(localX, localY);
+  };
+
+  const finishDrag = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    if (!dragRef.current.active) return;
+    const grid = gridRef.current;
+    if (grid?.hasPointerCapture(e.pointerId)) {
+      grid.releasePointerCapture(e.pointerId);
+    }
+
+    const { lastLocalX, lastLocalY } = dragRef.current;
+    dragRef.current.active = false;
+    springPRef.current?.set(0);
+
+    if (cancelled) {
+      snapToIndex(activeIdxRef.current, false);
+      return;
+    }
+
+    const closestIdx = findClosestIndex(lastLocalX, lastLocalY);
+    const closestItem = itemsRef.current[closestIdx];
+    snapToIndex(closestIdx, false);
+    dragRef.current.suppressClick = true;
+
+    if (closestItem) {
+      onSelectRef.current(closestItem.id);
+    }
+  };
+
+  return (
+    <div
+      ref={panelRef}
+      role="menu"
+      aria-label="Mobile Navigation"
+      className="lg:hidden mt-2.5 lg-panel lg-panel--dropdown lg-menu-popup rounded-[28px] p-3"
+    >
+      <div
+        ref={gridRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(e) => finishDrag(e, false)}
+        onPointerCancel={(e) => finishDrag(e, true)}
+        onPointerLeave={() => {
+          if (!dragRef.current.active) setHoveredIdx(null);
+        }}
+        className="lg-menu-grid relative grid grid-cols-2 gap-1.5"
+      >
+        {items.map((item, idx) => (
+          <a
+            key={item.id}
+            ref={(node) => {
+              itemRefs.current[idx] = node;
+            }}
+            href={`#${item.id}`}
+            role="menuitem"
+            draggable={false}
+            aria-current={item.id === activeId ? "page" : undefined}
+            onPointerEnter={() => {
+              if (!dragRef.current.active) setHoveredIdx(idx);
+            }}
+            onFocus={() => setHoveredIdx(idx)}
+            onBlur={() => setHoveredIdx(null)}
+            onClick={(e) => {
+              if (dragRef.current.suppressClick) {
+                e.preventDefault();
+                dragRef.current.suppressClick = false;
+                return;
+              }
+              e.preventDefault();
+              onSelect(item.id);
+            }}
+            className="relative z-[2] font-secondary text-sm px-4 py-2.5 rounded-full text-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors select-none"
+          >
+            {item.label}
+          </a>
+        ))}
+
+        {/* Refractive Sliding Crystal Highlight (identical to liquidglass.dev <lg-menu>) */}
+        <span ref={shadowRef} aria-hidden="true" className="lg-menu-lens-shadow" />
+        <div ref={refractRef} aria-hidden="true" className="lg-menu-refract">
+          {items.map((item) => (
+            <span
+              key={item.id}
+              className="font-secondary text-sm px-4 py-2.5 rounded-full text-center text-[var(--lg-lens-ink)] select-none"
+            >
+              {item.label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

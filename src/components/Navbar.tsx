@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { NAV_ITEMS } from "../data/cerebroData";
 import { IconCross, IconMenu, IconMoon, IconSun } from "./AkarIcons";
-import { LiquidNavLinks, LiquidPanel, LiquidPillButton, LiquidSwitch } from "./LiquidGlass";
+import {
+  LiquidMenuPopup,
+  LiquidNavLinks,
+  LiquidPanel,
+  LiquidPillButton,
+  LiquidSwitch,
+} from "./LiquidGlass";
 
 interface NavbarProps {
   theme: "dark" | "light";
@@ -38,14 +44,12 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         return;
       }
 
-      // Pick the last section whose top has crossed the activation line below the floating navbar
-      const triggerY = Math.min(180, window.innerHeight * 0.25);
+      // Pick the last section whose top has crossed the reading line in the upper third of the viewport
+      const triggerY = Math.min(300, window.innerHeight * 0.38);
       let current = sections[0].id;
       for (const sec of sections) {
         if (sec.getBoundingClientRect().top <= triggerY) {
           current = sec.id;
-        } else {
-          break;
         }
       }
       setActiveId(current);
@@ -122,33 +126,22 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           </div>
         </LiquidPanel>
 
-        {/* Mobile Glass Dropdown */}
-        {mobileOpen && (
-          <LiquidPanel
-            variant="dropdown"
-            className="lg:hidden mt-2.5 rounded-[28px] p-3"
-          >
-            <div className="grid grid-cols-2 gap-1.5">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeId === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    onClick={() => setMobileOpen(false)}
-                    className={`font-secondary text-sm px-4 py-2.5 rounded-full text-center transition-colors ${
-                      isActive
-                        ? "bg-[var(--pill-active-bg)] text-[var(--pill-active-ink)]"
-                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--yes-bg)]"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </div>
-          </LiquidPanel>
-        )}
+        {/* Mobile Liquid Glass Spring Popup Menu (matches liquidglass.dev <lg-menu>) */}
+        <LiquidMenuPopup
+          open={mobileOpen}
+          items={NAV_ITEMS}
+          activeId={activeId}
+          onClose={() => setMobileOpen(false)}
+          onSelect={(id) => {
+            setActiveId(id);
+            setMobileOpen(false);
+            const targetEl = document.getElementById(id);
+            targetEl?.scrollIntoView({ behavior: "smooth" });
+            if (window.location.hash !== `#${id}`) {
+              window.history.replaceState(null, "", `#${id}`);
+            }
+          }}
+        />
       </div>
     </header>
   );
