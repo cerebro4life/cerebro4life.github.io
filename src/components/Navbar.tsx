@@ -18,20 +18,51 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
     );
     if (!sections.length) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-22% 0px -58% 0px", threshold: [0.1, 0.3, 0.6] }
-    );
+    let rafId = 0;
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    const updateActive = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+
+      // Always highlight Introduction at the top of the page
+      if (scrollY < 80) {
+        setActiveId(sections[0].id);
+        return;
+      }
+
+      // Highlight the last section when scrolled to the very bottom
+      const atBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActiveId(sections[sections.length - 1].id);
+        return;
+      }
+
+      // Pick the last section whose top has crossed the activation line below the floating navbar
+      const triggerY = Math.min(180, window.innerHeight * 0.25);
+      let current = sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= triggerY) {
+          current = sec.id;
+        } else {
+          break;
+        }
+      }
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const logoSrc =
