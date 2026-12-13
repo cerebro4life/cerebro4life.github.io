@@ -1,0 +1,53 @@
+import { TEAM_MEMBERS } from "../data/cerebroData";
+
+export function TeamSection() {
+  return (
+    <section
+      id="team"
+      className="py-16 sm:py-20 px-4 sm:px-6 border-y border-[var(--rule-subtle)] bg-[var(--bg-elevated)]/65"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[var(--rule-subtle)]">
+          <div>
+            <h2 className="font-secondary text-3xl sm:text-4xl text-[var(--ink-primary)] m-0">
+              The Team
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[var(--ink-secondary)] max-w-[60ch]">
+              The student founders building CEREBRO for the EF Hult Prize SAMS Competition.
+            </p>
+          </div>
+          <span className="text-xs sm:text-sm font-medium text-[var(--ink-muted)]">
+            EF Hult Prize SAMS · 3 Team Members
+          </span>
+        </div>
+
+        {/* Clean Architectural 3-Column Roster (hairline grid, zero fabricated titles) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--rule-subtle)]">
+          {TEAM_MEMBERS.map((member) => (
+            <div
+              key={member.name}
+              className="py-7 md:py-9 md:px-8 first:md:pl-0 last:md:pr-0 flex items-center gap-5"
+            >
+              <div
+                aria-hidden="true"
+                className="w-14 h-14 rounded-2xl shrink-0 cerebro-brand-field flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(16,11,96,0.55)] border border-white/20"
+              >
+                <span className="font-primary text-base tracking-tight text-white">
+                  {member.initials}
+                </span>
+              </div>
+              <div>
+                <h3 className="font-secondary text-xl sm:text-2xl text-[var(--ink-primary)] m-0 leading-tight">
+                  {member.name}
+                </h3>
+                <p className="mt-1 text-sm text-[var(--ink-muted)] m-0">
+                  CEREBRO · EF Hult Prize SAMS Team
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

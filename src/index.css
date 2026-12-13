@@ -1,0 +1,587 @@
+@import "tailwindcss";
+
+/*
+ * CEREBRO Design System — Derived directly from CEREBRO.fig
+ * Swatches: #100B60, #352E94, #6C65C7, #B6B1FA, #E5E3FF
+ * Gradient: #100A60 -> #6C64C7
+ * Fonts: BBH Bartle (Primary Display), Bakbak One (Secondary UI/Headings), Golos Text (Tertiary Body)
+ * Optical Glass Engine: liquidglass.dev (liquid-glass.js v1.0.0)
+ */
+
+:root,
+[data-theme="dark"] {
+  --cerebro-deep: #100b60;
+  --cerebro-royal: #352e94;
+  --cerebro-violet: #6c65c7;
+  --cerebro-lavender: #b6b1fa;
+  --cerebro-mist: #e5e3ff;
+
+  --bg-canvas: #070614;
+  --bg-elevated: #0d0b24;
+  --bg-surface: #121030;
+  --bg-surface-alt: #181442;
+  --bg-inset: #09081b;
+
+  --ink-primary: #f6f5ff;
+  --ink-secondary: #cbc6ff;
+  --ink-muted: #9b95dc;
+
+  --rule-subtle: rgba(182, 177, 250, 0.14);
+  --rule-strong: rgba(182, 177, 250, 0.28);
+
+  /* Optical Liquid Glass Tokens (Dark) */
+  --lg-tint-panel: rgba(16, 13, 44, 0.62);
+  --lg-tint-bar: rgba(14, 11, 38, 0.72);
+  --lg-tint-dropdown: rgba(12, 10, 34, 0.9);
+  --lg-tint-pill: rgba(26, 22, 68, 0.65);
+  --lg-tint-accent: linear-gradient(135deg, #352e94 0%, #6c65c7 100%);
+  --lg-tint-sdg: rgba(255, 255, 255, 0.14);
+  --lg-rim: rgba(229, 227, 255, 0.22);
+  --lg-rim-strong: rgba(229, 227, 255, 0.36);
+  --lg-shadow: 0 16px 38px -12px rgba(3, 2, 18, 0.78), 0 4px 14px -4px rgba(3, 2, 18, 0.52);
+  --lg-lens-shadow-color: 0 8px 24px -4px rgba(4, 3, 20, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --lg-lens-fill: linear-gradient(180deg, rgba(124, 116, 218, 0.82) 0%, rgba(82, 74, 178, 0.92) 100%);
+  --lg-lens-ink: #ffffff;
+  --lg-switch-off: #27225c;
+  --lg-switch-on: #6c65c7;
+  --lg-switch-bg: #121030;
+  --lg-seg-bg: rgba(14, 11, 40, 0.8);
+
+  --pill-active-bg: #6c65c7;
+  --pill-active-ink: #ffffff;
+
+  --yes-bg: rgba(108, 101, 199, 0.22);
+  --yes-ink: #e5e3ff;
+  --yes-border: rgba(182, 177, 250, 0.45);
+
+  --partial-bg: rgba(182, 177, 250, 0.1);
+  --partial-ink: #b6b1fa;
+
+  --no-bg: rgba(255, 255, 255, 0.04);
+  --no-ink: #807ab8;
+
+  --brand-gradient: linear-gradient(135deg, #100a60 0%, #352e94 52%, #6c64c7 100%);
+  --ambient-top: radial-gradient(58% 48% at 74% 12%, rgba(108, 101, 199, 0.28) 0%, rgba(53, 46, 148, 0.14) 44%, rgba(7, 6, 20, 0) 100%);
+  --ambient-left: radial-gradient(44% 40% at 14% 28%, rgba(53, 46, 148, 0.22) 0%, rgba(7, 6, 20, 0) 100%);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --cerebro-deep: #100b60;
+  --cerebro-royal: #352e94;
+  --cerebro-violet: #6c65c7;
+  --cerebro-lavender: #b6b1fa;
+  --cerebro-mist: #e5e3ff;
+
+  --bg-canvas: #f7f6ff;
+  --bg-elevated: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #efedff;
+  --bg-inset: #e9e6ff;
+
+  --ink-primary: #100b60;
+  --ink-secondary: #2f287d;
+  --ink-muted: #564fa1;
+
+  --rule-subtle: rgba(16, 11, 96, 0.12);
+  --rule-strong: rgba(53, 46, 148, 0.26);
+
+  /* Optical Liquid Glass Tokens (Light) */
+  --lg-tint-panel: rgba(255, 255, 255, 0.78);
+  --lg-tint-bar: rgba(255, 255, 255, 0.78);
+  --lg-tint-dropdown: rgba(255, 255, 255, 0.94);
+  --lg-tint-pill: rgba(255, 255, 255, 0.8);
+  --lg-tint-accent: linear-gradient(135deg, #100b60 0%, #352e94 60%, #6c65c7 100%);
+  --lg-tint-sdg: rgba(255, 255, 255, 0.16);
+  --lg-rim: rgba(53, 46, 148, 0.18);
+  --lg-rim-strong: rgba(53, 46, 148, 0.34);
+  --lg-shadow: 0 14px 32px -12px rgba(16, 11, 96, 0.18), 0 3px 10px -2px rgba(16, 11, 96, 0.08);
+  --lg-lens-shadow-color: 0 8px 20px -4px rgba(16, 11, 96, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --lg-lens-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(229, 227, 255, 0.95) 100%);
+  --lg-lens-ink: #100b60;
+  --lg-switch-off: #cbc6fa;
+  --lg-switch-on: #6c65c7;
+  --lg-switch-bg: #ffffff;
+  --lg-seg-bg: rgba(232, 228, 255, 0.86);
+
+  --pill-active-bg: #352e94;
+  --pill-active-ink: #ffffff;
+
+  --yes-bg: rgba(53, 46, 148, 0.12);
+  --yes-ink: #100b60;
+  --yes-border: rgba(53, 46, 148, 0.3);
+
+  --partial-bg: rgba(108, 101, 199, 0.12);
+  --partial-ink: #352e94;
+
+  --no-bg: rgba(16, 11, 96, 0.04);
+  --no-ink: #6b65a8;
+
+  --brand-gradient: linear-gradient(135deg, #100a60 0%, #352e94 52%, #6c64c7 100%);
+  --ambient-top: radial-gradient(60% 48% at 74% 10%, rgba(182, 177, 250, 0.48) 0%, rgba(229, 227, 255, 0.32) 48%, rgba(247, 246, 255, 0) 100%);
+  --ambient-left: radial-gradient(44% 40% at 14% 34%, rgba(182, 177, 250, 0.3) 0%, rgba(247, 246, 255, 0) 100%);
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.75rem;
+}
+
+body {
+  margin: 0;
+  font-family: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1), color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Figma Typography Hierarchy */
+.font-primary {
+  font-family: "BBH Bartle", "Bakbak One", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-secondary {
+  font-family: "Bakbak One", "Golos Text", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.font-body {
+  font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser Surface Theming */
+::selection {
+  background-color: #6c65c7;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cerebro-violet);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 4px;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(108, 101, 199, 0.42);
+  border-radius: 999px;
+  border: 2px solid var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 101, 199, 0.72);
+}
+
+/* ==========================================================================
+   Optical Liquid Glass Primitives (inside @layer components so Tailwind
+   utilities like lg:hidden always win cleanly!)
+   ========================================================================== */
+
+@layer components {
+  /* Fast GPU-composited frosted glass surfaces with crisp specular rim */
+  .lg-panel {
+    position: relative;
+    background: var(--lg-tint-panel);
+    border: 1px solid var(--lg-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--lg-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+  }
+
+  .lg-panel--bar {
+    background: var(--lg-tint-bar);
+    border-color: var(--lg-rim-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    backdrop-filter: blur(24px) saturate(175%);
+  }
+
+  .lg-panel--dropdown {
+    background: var(--lg-tint-dropdown);
+    border-color: var(--lg-rim-strong);
+    -webkit-backdrop-filter: blur(28px) saturate(175%);
+    backdrop-filter: blur(28px) saturate(175%);
+  }
+
+  .lg-panel--sdg {
+    background: var(--lg-tint-sdg);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 32px -12px rgba(6, 4, 34, 0.48);
+  }
+
+  /* Compact Pointer-Sized Optical Liquid Lens (Footer hover magnifier) */
+  .lg-lens-host {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .lg-lens-content {
+    position: relative;
+    will-change: filter;
+  }
+
+  .lg-lens-ring-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    border: 1px solid rgba(229, 227, 255, 0.45);
+    box-shadow:
+      0 8px 18px -4px rgba(4, 3, 24, 0.42),
+      inset 0 1px 3px rgba(255, 255, 255, 0.48),
+      inset 0 -1px 4px rgba(108, 101, 199, 0.25);
+  }
+
+  /* Liquid Pill Button (Direct-DOM Spring Squish + Cursor Specular Glint) */
+  .lg-pill-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid var(--lg-rim-strong);
+    cursor: pointer;
+    text-decoration: none;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 200ms ease, box-shadow 220ms ease;
+  }
+
+  .lg-pill-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      140px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(182, 177, 250, 0.14) 42%,
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+
+  .lg-pill-btn:hover::before {
+    opacity: 1;
+  }
+
+  .lg-pill-btn--glass {
+    background: var(--lg-tint-pill);
+    color: var(--ink-primary);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--lg-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  .lg-pill-btn--glass:hover {
+    border-color: rgba(182, 177, 250, 0.62);
+  }
+
+  .lg-pill-btn--accent {
+    background: var(--lg-tint-accent);
+    color: #ffffff;
+    border-color: rgba(229, 227, 255, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 14px 30px -10px rgba(16, 11, 96, 0.65);
+  }
+
+  /* Liquid Switch (Refractive Droplet Theme Toggle) */
+  .lg-switch-control {
+    --p: 0;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 62px;
+    height: 30px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .lg-switch-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    cursor: grab;
+    z-index: 5;
+  }
+
+  .lg-switch-input:active {
+    cursor: grabbing;
+  }
+
+  .lg-switch-track,
+  .lg-switch-fill {
+    border-radius: 15px;
+    background: color-mix(in srgb, var(--lg-switch-off), var(--lg-switch-on) calc(var(--p) * 100%));
+  }
+
+  .lg-switch-track {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--lg-rim);
+  }
+
+  .lg-switch-refract {
+    position: absolute;
+    left: -16px;
+    top: -16px;
+    width: 94px;
+    height: 62px;
+    pointer-events: none;
+    z-index: 2;
+    background: var(--lg-switch-bg);
+  }
+
+  .lg-switch-fill {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 62px;
+    height: 30px;
+  }
+
+  .lg-lens-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 3;
+    box-shadow: var(--lg-lens-shadow-color);
+  }
+
+  .lg-switch-thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: #ffffff;
+    color: #100b60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+    box-shadow: 0 2px 8px rgba(16, 11, 96, 0.32), 0 0 12px rgba(255, 255, 255, 0.45);
+  }
+
+  .lg-switch-input:focus-visible ~ .lg-switch-thumb {
+    outline: 2px solid var(--cerebro-violet);
+    outline-offset: 2px;
+  }
+
+  /* Liquid Segmented Control (Sliding Crystal Lens — hold & drag between options!) */
+  .lg-seg-track {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+    padding: 5px;
+    gap: 4px;
+    border-radius: 22px;
+    background: var(--lg-seg-bg);
+    border: 1px solid var(--lg-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--lg-shadow);
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .lg-seg-track:active {
+    cursor: grabbing;
+  }
+
+  @media (min-width: 1024px) {
+    .lg-seg-track {
+      border-radius: 999px;
+    }
+  }
+
+  .lg-seg-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: inherit;
+    user-select: none;
+    transition: color 180ms ease;
+  }
+
+  .lg-seg-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .lg-seg-lens-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: var(--lg-lens-shadow-color);
+  }
+
+  /* 12px bleed (inset -12px + padding 17px = 12+5px) lets held pill swell past the track edges */
+  .lg-seg-refract {
+    position: absolute;
+    inset: -12px;
+    z-index: 3;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 17px;
+    gap: 4px;
+    border-radius: 34px;
+    background: var(--lg-lens-fill);
+    pointer-events: none;
+  }
+
+  .lg-seg-btn--active {
+    color: var(--lg-lens-ink);
+    cursor: default;
+  }
+
+  /* Liquid Navbar Sliding Indicator (hold & drag between nav links!) */
+  .lg-nav-track {
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .lg-nav-track:active {
+    cursor: grabbing;
+  }
+
+  .lg-nav-lens-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 1;
+    box-shadow: var(--lg-lens-shadow-color);
+  }
+
+  /* 12px bleed (inset -12px + padding 16px = 12+4px) lets held nav capsule swell past the bar */
+  .lg-nav-refract {
+    position: absolute;
+    inset: -12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 16px;
+    border-radius: 999px;
+    background: var(--lg-lens-fill);
+    pointer-events: none;
+  }
+
+  /* Liquid Dock (magnifying dome bubble across social icons) */
+  .lg-dock-host {
+    position: relative;
+    display: inline-flex;
+    padding: 6px;
+    border-radius: 26px;
+    background: var(--lg-seg-bg);
+    border: 1px solid var(--lg-rim-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--lg-shadow);
+  }
+
+  .lg-dock-items {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    background: transparent;
+  }
+
+  .lg-dock-bubble-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    border: 1px solid rgba(229, 227, 255, 0.42);
+    box-shadow:
+      0 10px 24px -6px rgba(4, 3, 24, 0.52),
+      inset 0 1px 2px rgba(255, 255, 255, 0.48);
+  }
+}
+
+/* Figma Brand Field (SDG 4 & Signature Band) */
+.cerebro-brand-field {
+  background: var(--brand-gradient);
+  color: #ffffff;
+}
+
+/* Subtle Architectural Light Grid */
+.cerebro-optic-grid {
+  background-image:
+    linear-gradient(to right, var(--rule-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule-subtle) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(70% 60% at 72% 28%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: radial-gradient(70% 60% at 72% 28%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-panel,
+  .lg-panel--bar,
+  .lg-panel--dropdown {
+    background: var(--bg-elevated);
+  }
+}
