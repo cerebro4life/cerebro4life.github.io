@@ -14,9 +14,11 @@ export function SwotSection() {
   return (
     <section
       id="swot"
-      className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] bg-[var(--bg-elevated)]/60"
+      className="relative py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] overflow-hidden"
     >
-      <div className="mx-auto max-w-6xl">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 cerebro-ambient-swot" />
+
+      <div className="relative mx-auto max-w-6xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="font-secondary text-3xl sm:text-5xl leading-[1.08] text-[var(--ink-primary)] m-0">
@@ -46,7 +48,7 @@ export function SwotSection() {
 
         {/* Clean Architectural 2x2 Hairline Matrix */}
         <div
-          className={`mt-10 rounded-[28px] border border-[var(--rule-strong)] bg-[var(--bg-surface)] overflow-hidden shadow-[var(--lg-shadow)] grid grid-cols-1 ${
+          className={`mt-10 rounded-[28px] lg-glass-card overflow-hidden grid grid-cols-1 ${
             visible.length > 1 ? "lg:grid-cols-2" : ""
           }`}
         >

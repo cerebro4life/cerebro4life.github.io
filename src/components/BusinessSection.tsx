@@ -28,9 +28,11 @@ export function BusinessSection() {
   return (
     <section
       id="business"
-      className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)]"
+      className="relative py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] overflow-hidden"
     >
-      <div className="mx-auto max-w-6xl">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 cerebro-ambient-business" />
+
+      <div className="relative mx-auto max-w-6xl">
         <div className="max-w-3xl">
           <h2 className="font-secondary text-3xl sm:text-5xl leading-[1.08] text-[var(--ink-primary)] m-0">
             Business Model &amp; 3-Year Financials
@@ -43,8 +45,8 @@ export function BusinessSection() {
         </div>
 
         {/* 3 Revenue Streams Strip */}
-        <div className="mt-10 rounded-[26px] border border-[var(--rule-strong)] bg-[var(--bg-surface)] overflow-hidden shadow-[var(--lg-shadow)]">
-          <div className="px-6 py-4 bg-[var(--bg-surface-alt)] border-b border-[var(--rule-subtle)] flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-10 rounded-[26px] lg-glass-card overflow-hidden">
+          <div className="px-6 py-4 lg-glass-header border-b border-[var(--rule-subtle)] flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-secondary text-lg sm:text-xl text-[var(--ink-primary)] m-0">
               Revenue Streams
             </h3>
@@ -77,7 +79,7 @@ export function BusinessSection() {
         {/* 3-Year Cash Flow Chart + Table */}
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Clean Data Visualization (Inflow vs Outflow per Year) */}
-          <div className="lg:col-span-5 rounded-[26px] border border-[var(--rule-subtle)] bg-[var(--bg-elevated)] p-6 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-[26px] lg-glass-card p-6 flex flex-col justify-between">
             <div>
               <h3 className="font-secondary text-xl sm:text-2xl text-[var(--ink-primary)] m-0">
                 Cash Inflow vs. Outflow
@@ -159,11 +161,11 @@ export function BusinessSection() {
 
           {/* Right: Complete Year 0–3 Cash Flow Table & Key Drivers */}
           <div className="lg:col-span-7 min-w-0 flex flex-col gap-6">
-            <div className="rounded-[26px] border border-[var(--rule-strong)] bg-[var(--bg-surface)] overflow-hidden shadow-[var(--lg-shadow)]">
+            <div className="rounded-[26px] lg-glass-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left tabular-nums">
                   <thead>
-                    <tr className="bg-[var(--bg-surface-alt)] border-b border-[var(--rule-strong)]">
+                    <tr className="lg-glass-header border-b border-[var(--rule-strong)]">
                       <th scope="col" className="py-3.5 pl-6 pr-3 font-secondary text-xs text-[var(--ink-secondary)]">
                         Metric (USD)
                       </th>
@@ -239,7 +241,7 @@ export function BusinessSection() {
             </div>
 
             {/* Key Drivers & Financial Risk (honest, unvarnished) */}
-            <div className="rounded-[24px] border border-[var(--rule-subtle)] bg-[var(--bg-elevated)] p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="rounded-[24px] lg-glass-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <h4 className="font-secondary text-base text-[var(--ink-primary)] m-0">
                   Biggest Cost Driver

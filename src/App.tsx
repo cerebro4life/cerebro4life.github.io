@@ -9,6 +9,7 @@ import { SdgSection } from "./components/SdgSection";
 import { BusinessSection } from "./components/BusinessSection";
 import { SwotSection } from "./components/SwotSection";
 import { Footer } from "./components/Footer";
+import { LiquidCursor } from "./components/LiquidGlass";
 
 type Theme = "dark" | "light";
 
@@ -54,6 +55,7 @@ export default function App() {
       </main>
 
       <Footer theme={theme} />
+      <LiquidCursor />
     </div>
   );
 }

@@ -100,7 +100,10 @@ export function Footer({ theme }: FooterProps) {
           <p className="m-0">
             © {new Date().getFullYear()} CEREBRO · {TEAM_MEMBERS.map((m) => m.name).join(" · ")}
           </p>
-          <p className="m-0">English · Unified University Lab Ecosystem</p>
+          <p className="m-0">
+            English · Unified University Lab Ecosystem
+            <span className="hidden lg:inline"> · Hold M + Scroll for Liquid Magnifier</span>
+          </p>
         </div>
       </div>
     </footer>

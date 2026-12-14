@@ -9,6 +9,7 @@ export interface GlassOptions {
   curvature?: number;
   ior?: number;
   invert?: boolean;
+  magnify?: boolean;
   chroma?: number;
   blur?: number;
   specular?: number;

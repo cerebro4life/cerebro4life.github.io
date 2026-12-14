@@ -11,6 +11,8 @@ import {
 import {
   createGlass,
   createSpring,
+  engine,
+  reducedMotion,
   type GlassInstance,
   type SpringInstance,
 } from "../lib/liquid-glass.js";
@@ -44,6 +46,299 @@ export function LiquidPanel({
     <Tag aria-label={ariaLabel} className={`lg-panel lg-panel--${variant} ${className}`}>
       {children}
     </Tag>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* LiquidGlassCard — Tactile translucent glass card with direct-DOM cursor specular sheen           */
+/* ------------------------------------------------------------------------------------------------ */
+
+interface LiquidGlassCardProps {
+  children: ReactNode;
+  className?: string;
+  interactive?: boolean;
+}
+
+export function LiquidGlassCard({
+  children,
+  className = "",
+  interactive = true,
+}: LiquidGlassCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+    const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+    el.style.setProperty("--mx", `${x.toFixed(1)}%`);
+    el.style.setProperty("--my", `${y.toFixed(1)}%`);
+  };
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={interactive ? handleMove : undefined}
+      className={`lg-glass-card ${interactive ? "lg-glass-card--interactive" : ""} ${className}`}
+    >
+      <div className="relative z-[1]">{children}</div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* LiquidCursor — Hold-M desktop-only optical Liquid Glass Magnifier (hides OS cursor while held)   */
+/* Completely disabled on phones/touch devices (hover: none / pointer: coarse) & reduced motion     */
+/* ------------------------------------------------------------------------------------------------ */
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+export function LiquidCursor() {
+  const [enabled, setEnabled] = useState(false);
+  const dropletRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setEnabled(finePointer.matches && !reducedMotion.matches);
+    sync();
+    finePointer.addEventListener?.("change", sync);
+    return () => finePointer.removeEventListener?.("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const el = dropletRef.current;
+    const badge = badgeRef.current;
+    if (!el) return;
+
+    const LENS_DIAMETER = 148;
+    const LENS_RADIUS = LENS_DIAMETER / 2;
+    const MIN_ZOOM = 1.08;
+    const MAX_ZOOM = 3.6;
+
+    const state = {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      held: false,
+      vis: 0,
+      press: 0,
+      zoom: 1.85,
+    };
+    let targetZoom = 1.85;
+    let badgeTimer = 0;
+    let glass: GlassInstance | null = null;
+
+    // True linear optical magnification across the interior + curved Liquid Glass specular rim
+    if (engine === "blink") {
+      glass = createGlass(el, {
+        mode: "backdrop",
+        fit: true,
+        hidden: true,
+        magnify: true,
+        refraction: (LENS_RADIUS / 0.88) * (1 - 1 / state.zoom),
+        bezel: 1,
+        curvature: 2,
+        ior: 1.55,
+        chroma: 0,
+        blur: 0,
+        specular: 0.9,
+        specularWidth: 2,
+        lightAngle: -125,
+      });
+    }
+
+    const render = () => {
+      if (state.vis < 0.02) {
+        el.style.opacity = "0";
+        el.style.visibility = "hidden";
+        if (badge && !state.held) badge.style.opacity = "0";
+        glass?.update({ hidden: true });
+        return;
+      }
+
+      el.style.visibility = "visible";
+      // Bubble stays a clean fixed 148px diameter; scrolling zooms the CONTENTS inside!
+      const size = lerp(52, LENS_DIAMETER, state.vis);
+      const w = size * (1 + 0.07 * state.press);
+      const h = size * (1 - 0.05 * state.press);
+      const tx = state.x - w / 2;
+      const ty = state.y - h / 2;
+      const r = Math.min(w, h) / 2;
+      // Exact pixel displacement at the rim so the interior 88% scales cleanly by state.zoom
+      const refraction = (r / 0.88) * (1 - 1 / state.zoom);
+
+      el.style.width = `${w.toFixed(1)}px`;
+      el.style.height = `${h.toFixed(1)}px`;
+      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+      el.style.opacity = clamp(state.vis, 0, 1).toFixed(3);
+
+      if (badge) {
+        badge.textContent = `${state.zoom.toFixed(1)}×`;
+        badge.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(ty + h + 8).toFixed(1)}px, 0) translateX(-50%)`;
+      }
+
+      glass?.update({
+        hidden: false,
+        width: w,
+        height: h,
+        radius: r,
+        refraction,
+      });
+    };
+
+    const flashBadge = () => {
+      if (!badge) return;
+      badge.style.opacity = "1";
+      window.clearTimeout(badgeTimer);
+      badgeTimer = window.setTimeout(() => {
+        if (badge) badge.style.opacity = "0";
+      }, 900);
+    };
+
+    const xs = createSpring(state.x, (v) => {
+      state.x = v;
+      if (state.vis >= 0.02) render();
+    }, { stiffness: 620, damping: 38 });
+
+    const ys = createSpring(state.y, (v) => {
+      state.y = v;
+      if (state.vis >= 0.02) render();
+    }, { stiffness: 620, damping: 38 });
+
+    const visSpring = createSpring(0, (v) => {
+      state.vis = clamp(v, 0, 1);
+      render();
+    }, { stiffness: 460, damping: 30 });
+
+    const pressSpring = createSpring(0, (v) => {
+      state.press = clamp(v, 0, 1);
+      if (state.vis >= 0.02) render();
+    }, { stiffness: 580, damping: 30 });
+
+    const zoomSpring = createSpring(state.zoom, (v) => {
+      state.zoom = clamp(v, MIN_ZOOM, MAX_ZOOM);
+      if (state.vis >= 0.02) render();
+    }, { stiffness: 420, damping: 32 });
+
+    const activate = () => {
+      if (state.held) return;
+      state.held = true;
+      document.documentElement.classList.add("lg-magnifier-active");
+      xs.set(state.x, { immediate: true });
+      ys.set(state.y, { immediate: true });
+      visSpring.set(1);
+      flashBadge();
+    };
+
+    const deactivate = () => {
+      if (!state.held) return;
+      state.held = false;
+      document.documentElement.classList.remove("lg-magnifier-active");
+      pressSpring.set(0);
+      visSpring.set(0);
+      window.clearTimeout(badgeTimer);
+      if (badge) badge.style.opacity = "0";
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (state.held) {
+        xs.set(e.clientX);
+        ys.set(e.clientY);
+      } else {
+        state.x = e.clientX;
+        state.y = e.clientY;
+      }
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && state.held) {
+        pressSpring.set(1);
+      }
+    };
+
+    const onPointerUp = () => pressSpring.set(0);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableElement(e.target)) return;
+      if (e.key.toLowerCase() === "m") {
+        activate();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "m") {
+        deactivate();
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!state.held) return;
+      e.preventDefault();
+      // Scroll up (negative deltaY) zooms content IN; scroll down zooms content OUT
+      const step = clamp(-e.deltaY * 0.0032, -0.45, 0.45);
+      targetZoom = clamp(targetZoom + step, MIN_ZOOM, MAX_ZOOM);
+      zoomSpring.set(targetZoom);
+      flashBadge();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) deactivate();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", deactivate);
+    document.documentElement.addEventListener("mouseleave", deactivate);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    render();
+
+    return () => {
+      window.clearTimeout(badgeTimer);
+      document.documentElement.classList.remove("lg-magnifier-active");
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", deactivate);
+      document.documentElement.removeEventListener("mouseleave", deactivate);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      xs.stop();
+      ys.stop();
+      visSpring.stop();
+      pressSpring.stop();
+      zoomSpring.stop();
+      glass?.destroy();
+    };
+  }, [enabled]);
+
+  if (!enabled) return null;
+
+  return (
+    <>
+      <div
+        ref={dropletRef}
+        aria-hidden="true"
+        className={`lg-cursor-droplet ${engine !== "blink" ? "lg-cursor-droplet--fallback" : ""}`}
+      />
+      <span ref={badgeRef} aria-hidden="true" className="lg-magnifier-badge font-secondary tabular-nums" />
+    </>
   );
 }
 

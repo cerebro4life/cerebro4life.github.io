@@ -47,8 +47,13 @@ export function ComparisonSection() {
     COMPETITOR_CATEGORIES[0];
 
   return (
-    <section id="comparison" className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)]">
-      <div className="mx-auto max-w-6xl">
+    <section
+      id="comparison"
+      className="relative py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] overflow-hidden"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 cerebro-ambient-comparison" />
+
+      <div className="relative mx-auto max-w-6xl">
         <div className="max-w-3xl">
           <h2 className="font-secondary text-3xl sm:text-5xl leading-[1.08] text-[var(--ink-primary)] m-0">
             Competitive Analysis
@@ -61,11 +66,11 @@ export function ComparisonSection() {
         </div>
 
         {/* Full 10-Row Feature Comparison Matrix */}
-        <div className="mt-10 rounded-[26px] border border-[var(--rule-strong)] bg-[var(--bg-surface)] shadow-[var(--lg-shadow)] overflow-hidden">
+        <div className="mt-10 rounded-[26px] lg-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[var(--rule-strong)] bg-[var(--bg-surface-alt)]">
+                <tr className="border-b border-[var(--rule-strong)] lg-glass-header">
                   <th
                     scope="col"
                     className="py-4 pl-6 pr-4 font-secondary text-sm text-[var(--ink-primary)] w-[30%]"
@@ -160,7 +165,7 @@ export function ComparisonSection() {
             />
           </div>
 
-          <div className="mt-5 rounded-[24px] border border-[var(--rule-subtle)] bg-[var(--bg-elevated)] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
+          <div className="mt-5 rounded-[24px] lg-glass-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
             <div className="md:col-span-4 md:border-r md:border-[var(--rule-subtle)] md:pr-6">
               <h4 className="font-secondary text-xl text-[var(--ink-primary)] m-0">
                 {currentCategory.name}

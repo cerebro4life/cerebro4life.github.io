@@ -31,6 +31,7 @@ export const DEFAULTS = Object.freeze({
   curvature: 4, // rim profile exponent: 2 = circular, 4 = squircle-like, higher = steeper rim
   ior: 1.5, // index of refraction; shapes how quickly the bend fades from the rim inward
   invert: false, // false = convex lens (magnifies), true = concave (content pushed outward)
+  magnify: false, // true = true linear optical magnification in the center + subtle curved glass rim
   chroma: 0.12, // colour fringe; blue bends (1 + chroma)x as far as red. 0 skips the extra passes
   blur: 0, // frost, CSS px
   specular: 0.45, // rim highlight 0..1. 0 skips the pass
@@ -41,7 +42,7 @@ export const DEFAULTS = Object.freeze({
 
 // Keys that change the displacement map itself. Everything else (position, strength) is a cheap
 // attribute update on an existing filter.
-const MAP_KEYS = ['width', 'height', 'radius', 'bezel', 'curvature', 'ior', 'invert', 'specular', 'specularWidth', 'lightAngle'];
+const MAP_KEYS = ['width', 'height', 'radius', 'bezel', 'curvature', 'ior', 'invert', 'magnify', 'specular', 'specularWidth', 'lightAngle'];
 
 export const engine = detectEngine();
 
@@ -153,8 +154,15 @@ export function renderLensMap(options = {}, scale = 1) {
       }
 
       const inset = Math.max(0, -dist);
-      const s = inset / bezel;
-      const m = s >= 1 ? 0 : table[Math.min(N, Math.round(s * N))];
+      let m;
+      if (p.magnify) {
+        // True optical magnifying glass: linear radial scaling across the interior + curved glass rim roll-off
+        const rNorm = Math.min(1, Math.hypot(x, y) / Math.max(1, r));
+        m = 0.88 * rNorm + 0.12 * Math.pow(rNorm, 4);
+      } else {
+        const s = inset / bezel;
+        m = s >= 1 ? 0 : table[Math.min(N, Math.round(s * N))];
+      }
       // Convex glass samples from further inside (towards the centre) near the rim.
       const bx = Math.round(127 * m * nx * dir);
       const by = Math.round(127 * m * ny * dir);

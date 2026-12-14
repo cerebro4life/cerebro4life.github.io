@@ -30,15 +30,25 @@
   --rule-strong: rgba(182, 177, 250, 0.28);
 
   /* Optical Liquid Glass Tokens (Dark) */
-  --lg-tint-panel: rgba(16, 13, 44, 0.62);
-  --lg-tint-bar: rgba(14, 11, 38, 0.72);
-  --lg-tint-dropdown: rgba(12, 10, 34, 0.9);
-  --lg-tint-pill: rgba(26, 22, 68, 0.65);
+  --lg-tint-panel: linear-gradient(155deg, rgba(28, 23, 76, 0.56) 0%, rgba(13, 10, 38, 0.44) 100%);
+  --lg-tint-card: linear-gradient(155deg, rgba(30, 25, 82, 0.54) 0%, rgba(14, 11, 40, 0.42) 100%);
+  --lg-tint-card-header: rgba(24, 20, 68, 0.52);
+  --lg-tint-bar: rgba(14, 11, 38, 0.66);
+  --lg-tint-dropdown: rgba(12, 10, 34, 0.88);
+  --lg-tint-pill: rgba(28, 23, 76, 0.58);
   --lg-tint-accent: linear-gradient(135deg, #352e94 0%, #6c65c7 100%);
   --lg-tint-sdg: rgba(255, 255, 255, 0.14);
   --lg-rim: rgba(229, 227, 255, 0.22);
   --lg-rim-strong: rgba(229, 227, 255, 0.36);
-  --lg-shadow: 0 16px 38px -12px rgba(3, 2, 18, 0.78), 0 4px 14px -4px rgba(3, 2, 18, 0.52);
+  --lg-rim-top: rgba(255, 255, 255, 0.34);
+  --lg-rim-bottom: rgba(182, 177, 250, 0.14);
+  --lg-sheen: rgba(229, 227, 255, 0.16);
+  --lg-cursor-tint: rgba(182, 177, 250, 0.12);
+  --lg-cursor-rim: rgba(229, 227, 255, 0.55);
+  --lg-shadow: 0 18px 42px -14px rgba(3, 2, 18, 0.82), 0 4px 16px -4px rgba(3, 2, 18, 0.52);
+  --lg-glow-a: rgba(108, 101, 199, 0.24);
+  --lg-glow-b: rgba(53, 46, 148, 0.22);
+  --lg-glow-c: rgba(182, 177, 250, 0.14);
   --lg-lens-shadow-color: 0 8px 24px -4px rgba(4, 3, 20, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   --lg-lens-fill: linear-gradient(180deg, rgba(124, 116, 218, 0.82) 0%, rgba(82, 74, 178, 0.92) 100%);
   --lg-lens-ink: #ffffff;
@@ -88,15 +98,25 @@
   --rule-strong: rgba(53, 46, 148, 0.26);
 
   /* Optical Liquid Glass Tokens (Light) */
-  --lg-tint-panel: rgba(255, 255, 255, 0.78);
-  --lg-tint-bar: rgba(255, 255, 255, 0.78);
-  --lg-tint-dropdown: rgba(255, 255, 255, 0.94);
-  --lg-tint-pill: rgba(255, 255, 255, 0.8);
+  --lg-tint-panel: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(238, 236, 255, 0.58) 100%);
+  --lg-tint-card: linear-gradient(155deg, rgba(255, 255, 255, 0.76) 0%, rgba(237, 234, 255, 0.54) 100%);
+  --lg-tint-card-header: rgba(235, 232, 255, 0.62);
+  --lg-tint-bar: rgba(255, 255, 255, 0.74);
+  --lg-tint-dropdown: rgba(255, 255, 255, 0.92);
+  --lg-tint-pill: rgba(255, 255, 255, 0.72);
   --lg-tint-accent: linear-gradient(135deg, #100b60 0%, #352e94 60%, #6c65c7 100%);
   --lg-tint-sdg: rgba(255, 255, 255, 0.16);
   --lg-rim: rgba(53, 46, 148, 0.18);
-  --lg-rim-strong: rgba(53, 46, 148, 0.34);
-  --lg-shadow: 0 14px 32px -12px rgba(16, 11, 96, 0.18), 0 3px 10px -2px rgba(16, 11, 96, 0.08);
+  --lg-rim-strong: rgba(53, 46, 148, 0.32);
+  --lg-rim-top: rgba(255, 255, 255, 0.95);
+  --lg-rim-bottom: rgba(108, 101, 199, 0.14);
+  --lg-sheen: rgba(255, 255, 255, 0.65);
+  --lg-cursor-tint: rgba(255, 255, 255, 0.24);
+  --lg-cursor-rim: rgba(53, 46, 148, 0.36);
+  --lg-shadow: 0 16px 36px -14px rgba(16, 11, 96, 0.18), 0 3px 12px -2px rgba(16, 11, 96, 0.08);
+  --lg-glow-a: rgba(182, 177, 250, 0.42);
+  --lg-glow-b: rgba(108, 101, 199, 0.18);
+  --lg-glow-c: rgba(229, 227, 255, 0.55);
   --lg-lens-shadow-color: 0 8px 20px -4px rgba(16, 11, 96, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --lg-lens-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(229, 227, 255, 0.95) 100%);
   --lg-lens-ink: #100b60;
@@ -205,14 +225,116 @@ a {
    ========================================================================== */
 
 @layer components {
-  /* Fast GPU-composited frosted glass surfaces with crisp specular rim */
+  /* Fast GPU-composited frosted glass surfaces with directional specular rims */
   .lg-panel {
     position: relative;
     background: var(--lg-tint-panel);
-    border: 1px solid var(--lg-rim);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--lg-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(165%);
-    backdrop-filter: blur(20px) saturate(165%);
+    border: 1px solid var(--lg-rim-strong);
+    box-shadow:
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom),
+      var(--lg-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+
+  .lg-glass-card {
+    position: relative;
+    background: var(--lg-tint-card);
+    border: 1px solid var(--lg-rim-strong);
+    box-shadow:
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom),
+      var(--lg-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+
+  .lg-glass-card--interactive {
+    overflow: hidden;
+    transition: border-color 220ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms ease;
+  }
+
+  .lg-glass-card--interactive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 0%),
+      var(--lg-sheen) 0%,
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 260ms ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .lg-glass-card--interactive:hover {
+    border-color: rgba(182, 177, 250, 0.56);
+    transform: translateY(-2px);
+  }
+
+  .lg-glass-card--interactive:hover::before {
+    opacity: 1;
+  }
+
+  .lg-glass-header {
+    background: var(--lg-tint-card-header);
+  }
+
+  /* Desktop-only hold-M optical Liquid Glass Magnifier (hidden on touch/coarse pointers) */
+  html.lg-magnifier-active,
+  html.lg-magnifier-active * {
+    cursor: none !important;
+  }
+
+  .lg-cursor-droplet {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 999px;
+    background: var(--lg-cursor-tint);
+    border: 1.5px solid var(--lg-cursor-rim);
+    box-shadow:
+      0 14px 34px -8px rgba(6, 4, 28, 0.45),
+      inset 0 2px 5px rgba(255, 255, 255, 0.58),
+      inset 0 -2px 6px rgba(108, 101, 199, 0.25);
+    will-change: transform, width, height, opacity;
+  }
+
+  .lg-cursor-droplet--fallback {
+    -webkit-backdrop-filter: blur(2px) saturate(185%) contrast(1.06);
+    backdrop-filter: blur(2px) saturate(185%) contrast(1.06);
+  }
+
+  .lg-magnifier-badge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 71;
+    pointer-events: none;
+    opacity: 0;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink-primary);
+    background: var(--lg-tint-bar);
+    border: 1px solid var(--lg-rim-strong);
+    box-shadow: var(--lg-shadow);
+    transition: opacity 180ms ease;
+    will-change: transform, opacity;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .lg-cursor-droplet,
+    .lg-magnifier-badge {
+      display: none !important;
+    }
   }
 
   .lg-panel--bar {
@@ -601,6 +723,37 @@ a {
   color: #ffffff;
 }
 
+/* Subtle Ambient Indigo-Violet Light Pools (gives glass cards luminous depth to refract) */
+.cerebro-ambient-team {
+  background-image:
+    radial-gradient(40% 80% at 18% 50%, var(--lg-glow-a) 0%, transparent 72%),
+    radial-gradient(38% 75% at 84% 45%, var(--lg-glow-b) 0%, transparent 72%);
+}
+
+.cerebro-ambient-solution {
+  background-image:
+    radial-gradient(46% 52% at 82% 28%, var(--lg-glow-a) 0%, transparent 70%),
+    radial-gradient(42% 48% at 16% 78%, var(--lg-glow-b) 0%, transparent 70%);
+}
+
+.cerebro-ambient-comparison {
+  background-image:
+    radial-gradient(50% 42% at 22% 24%, var(--lg-glow-b) 0%, transparent 72%),
+    radial-gradient(44% 44% at 80% 66%, var(--lg-glow-a) 0%, transparent 72%);
+}
+
+.cerebro-ambient-business {
+  background-image:
+    radial-gradient(46% 42% at 76% 24%, var(--lg-glow-a) 0%, transparent 70%),
+    radial-gradient(44% 44% at 20% 56%, var(--lg-glow-b) 0%, transparent 70%);
+}
+
+.cerebro-ambient-swot {
+  background-image:
+    radial-gradient(48% 50% at 50% 42%, var(--lg-glow-a) 0%, transparent 72%),
+    radial-gradient(42% 46% at 14% 82%, var(--lg-glow-b) 0%, transparent 72%);
+}
+
 /* Subtle Architectural Light Grid */
 .cerebro-optic-grid {
   background-image:
@@ -623,6 +776,7 @@ a {
 
 @media (prefers-reduced-transparency: reduce) {
   .lg-panel,
+  .lg-glass-card,
   .lg-panel--bar,
   .lg-panel--dropdown {
     background: var(--bg-elevated);

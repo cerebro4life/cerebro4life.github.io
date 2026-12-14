@@ -11,9 +11,11 @@ export function SolutionSection() {
   return (
     <section
       id="solution"
-      className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] bg-[var(--bg-elevated)]/55"
+      className="relative py-20 sm:py-28 px-4 sm:px-6 border-t border-[var(--rule-subtle)] overflow-hidden"
     >
-      <div className="mx-auto max-w-6xl">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 cerebro-ambient-solution" />
+
+      <div className="relative mx-auto max-w-6xl">
         <div className="max-w-3xl">
           <h2 className="font-secondary text-3xl sm:text-5xl leading-[1.08] text-[var(--ink-primary)] m-0">
             Our Solution
@@ -38,12 +40,12 @@ export function SolutionSection() {
           />
         </div>
 
-        {/* Active Perspective Panel — Clean Architectural Surface */}
+        {/* Active Perspective Panel — Layered Translucent Liquid Glass Surface */}
         <div
           id={`panel-${active.id}`}
           role="tabpanel"
           aria-labelledby={`tab-${active.id}`}
-          className="mt-8 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--rule-strong)] overflow-hidden shadow-[var(--lg-shadow)]"
+          className="mt-8 rounded-[28px] lg-glass-card overflow-hidden"
         >
           <div className="p-6 sm:p-10 border-b border-[var(--rule-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-8">
