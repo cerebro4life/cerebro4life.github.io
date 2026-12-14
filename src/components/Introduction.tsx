@@ -8,7 +8,16 @@ import {
 } from "./AkarIcons";
 import { LiquidPanel, LiquidPillButton } from "./LiquidGlass";
 
-export function Introduction() {
+interface IntroductionProps {
+  theme: "dark" | "light";
+}
+
+export function Introduction({ theme }: IntroductionProps) {
+  const hultLockupSrc =
+    theme === "dark"
+      ? `${import.meta.env.BASE_URL}assets/ef-hult-prize-sams-white.png`
+      : `${import.meta.env.BASE_URL}assets/ef-hult-prize-sams-color.png`;
+
   return (
     <section
       id="introduction"
@@ -32,14 +41,10 @@ export function Introduction() {
 
             <p className="mt-6 text-base sm:text-lg text-[var(--ink-secondary)] max-w-[62ch] leading-relaxed">
               <strong className="font-semibold text-[var(--ink-primary)]">CEREBRO</strong> is an
-              all-in-one OS and app lock layer built for the{" "}
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                EF Hult Prize SAMS Competition
-              </strong>
-              . It locks shared university computers into a clean, unified academic space —
-              syncing lab projects straight to the university cloud and students' personal
-              companion apps while letting doctors run sessions, materials, and practical exams
-              from one console.
+              all-in-one OS and app lock layer that turns shared university computers into a
+              clean, unified academic space — syncing lab projects straight to the university
+              cloud and students' personal companion apps while letting doctors run sessions,
+              materials, and practical exams from one console.
             </p>
 
             {/* Real Optical Liquid-Glass Pill Actions with 60fps Direct-DOM Spring Press-Squish */}
@@ -62,23 +67,27 @@ export function Introduction() {
               </LiquidPillButton>
             </div>
 
-            {/* Clean Architectural Scope Strip */}
-            <dl className="mt-11 pt-6 border-t border-[var(--rule-subtle)] grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div>
-                <dt className="text-xs font-medium text-[var(--ink-muted)]">Competition</dt>
-                <dd className="mt-1 font-secondary text-base text-[var(--ink-primary)]">
-                  EF Hult Prize SAMS
+            {/* Clean Architectural Scope Strip with EF Hult Prize SAMS Lockup */}
+            <dl className="mt-11 pt-6 border-t border-[var(--rule-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+              <div className="sm:col-span-6">
+                <dt className="sr-only">Competition</dt>
+                <dd className="m-0">
+                  <img
+                    src={hultLockupSrc}
+                    alt="EF Hult Prize — Sadat Academy For Management Sciences"
+                    className="h-10 sm:h-12 w-auto max-w-full object-contain select-none"
+                  />
                 </dd>
               </div>
-              <div>
+              <div className="sm:col-span-3">
                 <dt className="text-xs font-medium text-[var(--ink-muted)]">Targeted UN Goal</dt>
-                <dd className="mt-1 font-secondary text-base text-[var(--ink-primary)]">
+                <dd className="mt-1.5 font-secondary text-base text-[var(--ink-primary)] m-0">
                   SDG 4 · Quality Education
                 </dd>
               </div>
-              <div>
+              <div className="sm:col-span-3">
                 <dt className="text-xs font-medium text-[var(--ink-muted)]">Built For</dt>
-                <dd className="mt-1 font-secondary text-base text-[var(--ink-primary)]">
+                <dd className="mt-1.5 font-secondary text-base text-[var(--ink-primary)] m-0">
                   Students &amp; Doctors
                 </dd>
               </div>

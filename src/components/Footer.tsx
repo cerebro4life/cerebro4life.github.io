@@ -25,6 +25,11 @@ export function Footer({ theme }: FooterProps) {
       ? `${import.meta.env.BASE_URL}assets/cerebro-logo-white.png`
       : `${import.meta.env.BASE_URL}assets/cerebro-logo-indigo.png`;
 
+  const hultLockupSrc =
+    theme === "dark"
+      ? `${import.meta.env.BASE_URL}assets/ef-hult-prize-sams-white.png`
+      : `${import.meta.env.BASE_URL}assets/ef-hult-prize-sams-color.png`;
+
   return (
     <footer className="border-t border-[var(--rule-strong)] bg-[var(--bg-inset)] py-14 sm:py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-6xl">
@@ -38,9 +43,13 @@ export function Footer({ theme }: FooterProps) {
               An all-in-one OS lock layer and university cloud ecosystem uniting shared campus
               labs, doctors, and students under UN SDG 4: Quality Education.
             </p>
-            <p className="mt-3 text-xs text-[var(--ink-muted)] m-0">
-              EF Hult Prize SAMS Competition · {TEAM_MEMBERS.map((m) => m.name).join(" · ")}
-            </p>
+            <div className="mt-5 pt-4 border-t border-[var(--rule-subtle)]">
+              <img
+                src={hultLockupSrc}
+                alt="EF Hult Prize — Sadat Academy For Management Sciences"
+                className="h-8 sm:h-9 w-auto max-w-full object-contain select-none"
+              />
+            </div>
           </div>
 
           {/* Quick Anchors */}
@@ -89,7 +98,7 @@ export function Footer({ theme }: FooterProps) {
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
           <p className="m-0">
-            © {new Date().getFullYear()} CEREBRO · EF Hult Prize SAMS Competition
+            © {new Date().getFullYear()} CEREBRO · {TEAM_MEMBERS.map((m) => m.name).join(" · ")}
           </p>
           <p className="m-0">English · Unified University Lab Ecosystem</p>
         </div>

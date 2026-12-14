@@ -43,8 +43,8 @@ export default function App() {
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="flex-1">
-        <Introduction />
-        <TeamSection />
+        <Introduction theme={theme} />
+        <TeamSection theme={theme} />
         <ProblemSection />
         <SolutionSection />
         <ComparisonSection />

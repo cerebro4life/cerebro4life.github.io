@@ -1,6 +1,15 @@
 import { TEAM_MEMBERS } from "../data/cerebroData";
 
-export function TeamSection() {
+interface TeamSectionProps {
+  theme: "dark" | "light";
+}
+
+export function TeamSection({ theme }: TeamSectionProps) {
+  const hultMarkSrc =
+    theme === "dark"
+      ? `${import.meta.env.BASE_URL}assets/ef-hult-prize-mark-white.png`
+      : `${import.meta.env.BASE_URL}assets/ef-hult-prize-mark-color.png`;
+
   return (
     <section
       id="team"
@@ -13,12 +22,20 @@ export function TeamSection() {
               The Team
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[var(--ink-secondary)] max-w-[60ch]">
-              The student founders building CEREBRO for the EF Hult Prize SAMS Competition.
+              The student founders behind CEREBRO.
             </p>
           </div>
-          <span className="text-xs sm:text-sm font-medium text-[var(--ink-muted)]">
-            EF Hult Prize SAMS · 3 Team Members
-          </span>
+          <div className="flex items-center gap-3.5 shrink-0">
+            <img
+              src={hultMarkSrc}
+              alt="EF Hult Prize"
+              className="h-9 sm:h-10 w-auto object-contain select-none"
+            />
+            <span className="h-6 w-px bg-[var(--rule-strong)]" aria-hidden="true" />
+            <span className="text-xs sm:text-sm font-medium text-[var(--ink-muted)]">
+              3 Team Members
+            </span>
+          </div>
         </div>
 
         {/* Clean Architectural 3-Column Roster (hairline grid, zero fabricated titles) */}
@@ -41,7 +58,7 @@ export function TeamSection() {
                   {member.name}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--ink-muted)] m-0">
-                  CEREBRO · EF Hult Prize SAMS Team
+                  CEREBRO Team
                 </p>
               </div>
             </div>
